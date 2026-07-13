@@ -1,0 +1,32 @@
+<html>
+<body>
+<script>
+function mywish(a) {
+    return "Hello " + a;
+}
+
+function add(a, b) {
+    return a + b;
+}
+
+document.write(mywish("pavani"));   
+document.write("<br>" + add(5, 9));
+var x = add(7, 12);
+document.write("<br>" + x);
+
+document.write("<br><br> arrow function example<br><br>");
+
+
+let firstfun = () => document.write("hello world from arrow function");
+firstfun();
+
+document.write("<br><br>");
+
+let addArrow = (a, b) => {
+    document.write(a + b);
+};
+
+addArrow(12, 12);
+</script>
+</body>
+</html>

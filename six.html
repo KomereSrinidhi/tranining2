@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+  body {
+    background-color: yellow; /* page background */
+    font-family: Arial, sans-serif;
+    text-align: center;
+    margin-top: 50px;
+  }
+
+  .box {
+    width: 200px;
+    height: 100px;
+    background-color: white;
+    border: 2px solid black;
+    margin: 20px auto;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  #text {
+    font-weight: bold;
+    color: red; /* initial text color */
+  }
+
+  button {
+    padding: 10px 20px;
+    font-size: 16px;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+  <div class="box">
+    <p id="text">wow color is changed</p>
+  </div>
+
+  <button onclick="changeColor()">Luck</button>
+
+  <script>
+    function changeColor() {
+      // Toggle text color between red and blue
+      let text = document.getElementById("text");
+      text.style.color = (text.style.color === "red") ? "blue" : "red";
+    }
+  </script>
+</body>
+</html>
