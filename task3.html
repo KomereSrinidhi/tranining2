@@ -1,0 +1,187 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Profile Card Generator</title>
+  <style>
+    body {
+      font-family: Arial, sans-serif;
+      background-color: #1f9950ff;
+      margin: 0;
+      padding: 1rem;
+    }
+
+    .form-container {
+      max-width: 400px;
+      margin: auto;
+      background: white;
+      padding: 1rem;
+      border-radius: 10px;
+      box-shadow: 0 0 10px #ccc;
+    }
+
+    form input, form textarea, form select, form button {
+      width: 100%;
+      padding: 10px;
+      margin: 0.5rem 0;
+    }
+
+    #cardPreviewContainer {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-top: 2rem;
+    }
+
+    .card {
+      width: 250px;
+      margin: 1rem;
+      padding: 1rem;
+      border-radius: 10px;
+      background-color: white;
+      box-shadow: 0 5px 15px rgba(84, 189, 84, 0.2);
+      animation: fadeInScale 0.5s ease-in;
+      position: relative;
+    }
+
+    .card.dark {
+      background-color: #8e1313ff;
+      color: white;
+    }
+
+    .card img {
+      width: 100%;
+      height: auto;
+      object-fit: cover;
+    }
+
+    .square { border-radius: 0; }
+    .rounded { border-radius: 15px; }
+    .circle { border-radius: 50%; }
+
+    .card button {
+      margin: 0.5rem 0.25rem;
+    }
+
+    @keyframes fadeInScale {
+      0% { transform: scale(0.9); opacity: 0; }
+      100% { transform: scale(1); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+  <div class="form-container">
+    <h2>Create Profile Card</h2>
+    <form id="profileForm">
+      <input type="text" id="name" placeholder="Enter Name" required />
+      <textarea id="bio" placeholder="Enter a short bio" required></textarea>
+      <input type="file" id="image" accept="image/*" required />
+      <select id="borderStyle" required>
+        <option value="square">Square</option>
+        <option value="rounded">Rounded</option>
+        <option value="circle">Circle</option>
+      </select>
+      <button type="submit">Generate Card</button>
+    </form>
+  </div>
+
+  <div id="cardPreviewContainer"></div>
+
+  <script>
+    const form = document.getElementById('profileForm');
+    const cardContainer = document.getElementById('cardPreviewContainer');
+
+    function getCardsFromStorage() {
+      return JSON.parse(localStorage.getItem('profileCards')) || [];
+    }
+
+    function saveCardsToStorage(cards) {
+      localStorage.setItem('profileCards', JSON.stringify(cards));
+    }
+
+    function renderCard(cardData, index) {
+      const card = document.createElement('div');
+      card.className = `card ${cardData.theme}`;
+
+      const image = document.createElement('img');
+      image.src = cardData.image;
+      image.className = cardData.border;
+
+      const name = document.createElement('h3');
+      name.textContent = cardData.name;
+
+      const bio = document.createElement('p');
+      bio.textContent = cardData.bio;
+
+      const deleteBtn = document.createElement('button');
+      deleteBtn.textContent = 'Delete';
+      deleteBtn.onclick = () => {
+        const cards = getCardsFromStorage();
+        cards.splice(index, 1);
+        saveCardsToStorage(cards);
+        renderAllCards();
+      };
+
+      const themeBtn = document.createElement('button');
+      themeBtn.textContent = 'Toggle Theme';
+      themeBtn.onclick = () => {
+        const cards = getCardsFromStorage();
+        cards[index].theme = cards[index].theme === 'dark' ? 'light' : 'dark';
+        saveCardsToStorage(cards);
+        renderAllCards();
+      };
+
+      const editBtn = document.createElement('button');
+      editBtn.textContent = 'Edit';
+      editBtn.onclick = () => {
+        document.getElementById('name').value = cardData.name;
+        document.getElementById('bio').value = cardData.bio;
+        document.getElementById('borderStyle').value = cardData.border;
+        const cards = getCardsFromStorage();
+        cards.splice(index, 1);
+        saveCardsToStorage(cards);
+        renderAllCards();
+      };
+
+      card.append(image, name, bio, themeBtn, editBtn, deleteBtn);
+      cardContainer.appendChild(card);
+    }
+
+    function renderAllCards() {
+      cardContainer.innerHTML = '';
+      const cards = getCardsFromStorage();
+      cards.forEach((card, index) => renderCard(card, index));
+    }
+
+    form.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const name = document.getElementById('name').value;
+      const bio = document.getElementById('bio').value;
+      const border = document.getElementById('borderStyle').value;
+      const file = document.getElementById('image').files[0];
+      const reader = new FileReader();
+
+      reader.onload = function () {
+        const imageData = reader.result;
+        const newCard = {
+          name,
+          bio,
+          border,
+          image: imageData,
+          theme: 'light'
+        };
+        const cards = getCardsFromStorage();
+        cards.push(newCard);
+        saveCardsToStorage(cards);
+        renderAllCards();
+        form.reset();
+      };
+
+      if (file) reader.readAsDataURL(file);
+    });
+
+    window.onload = renderAllCards;
+  </script>
+</body>
+</html>
